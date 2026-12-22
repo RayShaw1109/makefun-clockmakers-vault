@@ -1,0 +1,27 @@
+name: Unzip MF-015
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip to repository root
+        run: |
+          tmp=$(mktemp -d)
+          unzip -o mf015-escape-room-final.zip -d "$tmp"
+          count=$(find "$tmp" -mindepth 1 -maxdepth 1 | wc -l)
+          top=$(find "$tmp" -mindepth 1 -maxdepth 1 | head -n 1)
+          if [ "$count" = "1" ] && [ -d "$top" ]; then
+            cp -a "$top"/. ./
+          else
+            cp -a "$tmp"/. ./
+          fi
+          rm -f mf015-escape-room-final.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Extract MF-015 final package files"
+          git push
