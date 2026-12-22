@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Clockmaker's Vault — Escape Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#14100c;color:#f3e5c3}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:linear-gradient(#2b1d10,#1a120a);border-bottom:3px solid #b8862f}
+h1{margin:0;font-size:22px;letter-spacing:1px;color:#ffd98a}h1 small{display:block;font-size:11px;color:#c9a86a;letter-spacing:3px}
+.hud{display:flex;gap:14px;align-items:center;font-size:15px}
+button{font-family:inherit;cursor:pointer}
+.hud button,.inv button{background:#3a2712;color:#ffd98a;border:1px solid #b8862f;border-radius:8px;padding:7px 13px}
+.hud button:hover,.inv button:hover{background:#5a3d18}
+#timer{font-variant-numeric:tabular-nums;background:#0008;padding:6px 12px;border-radius:8px;border:1px solid #b8862f}
+main{max-width:1180px;margin:14px auto;padding:0 12px}
+#stage{position:relative;border:4px solid #6b4a1e;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #000c;background:#241708}
+svg{display:block;width:100%;height:auto}
+.hot{cursor:pointer;outline:none}.hot:hover .glow,.hot:focus .glow{opacity:.55}
+.glow{opacity:0;transition:opacity .2s;fill:#ffe9a8}
+#msg{min-height:52px;background:#20150a;border:1px solid #b8862f;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:17px;line-height:1.45}
+#msg b{color:#ffd98a}
+.inv{display:flex;gap:10px;align-items:center;margin-top:12px;background:#1d1309;border:1px solid #6b4a1e;border-radius:10px;padding:10px 14px;flex-wrap:wrap}
+.inv span{letter-spacing:2px;color:#c9a86a;font-size:12px}
+.item{font-size:16px}.item.sel{background:#8a5f1c!important;color:#fff}
+.locks{display:flex;gap:10px;margin-top:12px}
+.lock{flex:1;text-align:center;padding:9px;border-radius:9px;border:1px solid #6b4a1e;background:#1d1309;color:#c9a86a}
+.lock.open{border-color:#7fbf5a;color:#b8e986;background:#16240f}
+dialog{background:#241708;color:#f3e5c3;border:3px solid #b8862f;border-radius:14px;padding:22px;text-align:center;min-width:320px}
+dialog::backdrop{background:#000a}
+#pad{display:grid;grid-template-columns:repeat(3,64px);gap:9px;justify-content:center;margin:14px 0}
+#pad button{font-size:24px;padding:13px 0;border-radius:10px;border:1px solid #b8862f;background:#3a2712;color:#ffd98a}
+#display{font-size:34px;letter-spacing:12px;background:#0a1408;color:#9fe870;border-radius:8px;padding:8px;font-family:monospace}
+#win{position:absolute;inset:0;display:none;place-items:center;background:#000b;text-align:center;z-index:5}
+#win .card{background:#241708ee;border:3px solid gold;border-radius:16px;padding:34px 48px}
+#win h2{font-size:42px;margin:0;color:#ffd98a}
+footer{color:#8a744e;text-align:center;padding:14px;font-size:13px}
+@media(max-width:640px){h1{font-size:16px}.hud{font-size:12px;gap:7px}#msg{font-size:15px}}
+</style></head><body>
+<header><h1>THE CLOCKMAKER'S VAULT<small>ONE ROOM · THREE LOCKS · ONE WAY OUT</small></h1>
+<div class="hud"><span id="timer">⏱ 00:00</span><button id="hintBtn">💡 Hint</button><button id="resetBtn">↺ Restart</button></div></header>
+<main>
+<div id="stage">
+<svg viewBox="0 0 1160 620" role="img" aria-label="A clockmaker's vault room with a locked door, clock, painting, desk, rug and safe">
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3419"/><stop offset="1" stop-color="#2b1c0d"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a24"/><stop offset="1" stop-color="#3a2712"/></linearGradient>
+<radialGradient id="lamp"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1160" height="440" fill="url(#wall)"/><rect y="440" width="1160" height="180" fill="url(#floor)"/>
+<g stroke="#00000033"><path d="M0 470H1160M0 515H1160M0 565H1160"/><path d="M180 440L90 620M420 440L380 620M700 440L730 620M950 440L1040 620"/></g>
+<ellipse cx="580" cy="150" rx="520" ry="300" fill="url(#lamp)"/>
+<g fill="#ffd98a" opacity=".12" font-size="26"><text x="60" y="80">✦</text><text x="300" y="60">✦</text><text x="820" y="70">✦</text><text x="1060" y="90">✦</text><text x="180" y="330">✦</text><text x="1020" y="340">✦</text></g>
+<g class="hot" id="painting" tabindex="0" role="button" aria-label="Painting of a night sky">
+<rect class="glow" x="70" y="60" width="270" height="215" rx="10"/>
+<rect x="80" y="70" width="250" height="195" fill="#101c3a" stroke="#b8862f" stroke-width="10"/>
+<circle cx="270" cy="120" r="30" fill="#f7e7b0"/><circle cx="258" cy="112" r="26" fill="#101c3a"/>
+<g fill="#ffeeb0" font-size="20"><text x="105" y="115">★</text><text x="150" y="95">★</text><text x="195" y="130">★</text><text x="120" y="170">★</text><text x="175" y="190">★</text><text x="225" y="175">★</text><text x="290" y="205">★</text></g>
+<path d="M90 265 Q205 205 320 265Z" fill="#1d2f1a"/>
+<text x="205" y="298" text-anchor="middle" fill="#ffd98a" font-size="17" font-style="italic">“Count what shines, then ask the clock.”</text></g>
+<g class="hot" id="clock" tabindex="0" role="button" aria-label="Wall clock stopped at seven forty two">
+<rect class="glow" x="450" y="45" width="210" height="300" rx="90"/>
+<rect x="505" y="250" width="100" height="110" rx="14" fill="#3a2712" stroke="#b8862f" stroke-width="4"/>
+<line x1="555" y1="265" x2="555" y2="330" stroke="#ffd98a" stroke-width="5"/>
+<circle cx="555" cy="338" r="15" fill="#d9a441"/>
+<circle cx="555" cy="150" r="98" fill="#f7ecd2" stroke="#8a5f1c" stroke-width="14"/>
+<g fill="#3a2712" font-size="24" text-anchor="middle" font-weight="bold">
+<text x="555" y="82">12</text><text x="628" y="158">3</text><text x="555" y="232">6</text><text x="482" y="158">9</text></g>
+<line x1="555" y1="150" x2="515" y2="195" stroke="#222" stroke-width="9" stroke-linecap="round"/>
+<line x1="555" y1="150" x2="600" y2="105" stroke="#222" stroke-width="6" stroke-linecap="round"/>
+<circle cx="555" cy="150" r="9" fill="#8a5f1c"/>
+<text x="555" y="382" text-anchor="middle" fill="#ffd98a" font-size="16">the clock stopped…</text></g>
+<g class="hot" id="door" tabindex="0" role="button" aria-label="Vault door with three locks">
+<rect class="glow" x="905" y="55" width="225" height="410" rx="12"/>
+<rect x="915" y="65" width="205" height="395" rx="10" fill="#33413a" stroke="#c9a86a" stroke-width="8"/>
+<circle cx="1018" cy="260" r="72" fill="none" stroke="#c9a86a" stroke-width="10"/>
+<g id="wheel" stroke="#ffd98a" stroke-width="9" stroke-linecap="round"><path d="M1018 195V325M953 260H1083M972 214L1064 306M1064 214L972 306"/></g>
+<circle cx="1018" cy="260" r="17" fill="#d9a441"/>
+<g font-size="30"><text id="doorLock1" x="945" y="125">🔒</text><text id="doorLock2" x="1002" y="125">🔒</text><text id="doorLock3" x="1059" y="125">🔒</text></g>
+<text x="1018" y="425" text-anchor="middle" fill="#ffd98a" font-size="18">VAULT DOOR</text></g>
+<g class="hot" id="safe" tabindex="0" role="button" aria-label="Iron safe with keypad">
+<rect class="glow" x="700" y="300" width="185" height="175" rx="12"/>
+<rect x="710" y="310" width="165" height="155" rx="12" fill="#22282c" stroke="#9aa4ab" stroke-width="6"/>
+<rect id="safeDoor" x="728" y="328" width="92" height="118" rx="8" fill="#313a40" stroke="#9aa4ab" stroke-width="3"/>
+<circle cx="774" cy="387" r="24" fill="none" stroke="#d9a441" stroke-width="7"/>
+<rect x="832" y="335" width="32" height="46" rx="5" fill="#0a1408"/><text x="848" y="365" text-anchor="middle" fill="#9fe870" font-size="19" font-family="monospace">•••</text>
+<g fill="#ffd98a"><circle cx="840" cy="398" r="5"/><circle cx="856" cy="398" r="5"/><circle cx="840" cy="416" r="5"/><circle cx="856" cy="416" r="5"/></g>
+<text x="792" y="492" text-anchor="middle" fill="#cfd6db" font-size="15">KEYPAD SAFE</text></g>
+<g class="hot" id="desk" tabindex="0" role="button" aria-label="Desk with a locked drawer">
+<rect class="glow" x="85" y="350" width="330" height="150" rx="12"/>
+<rect x="95" y="360" width="310" height="26" fill="#7a5526"/>
+<rect x="115" y="386" width="270" height="62" fill="#5a3d18" stroke="#b8862f" stroke-width="3"/>
+<rect id="drawer" x="150" y="398" width="200" height="38" fill="#6b4a1e" stroke="#ffd98a" stroke-width="2"/>
+<circle cx="250" cy="417" r="8" fill="#d9a441"/><text id="drawerLock" x="292" y="426" font-size="22">🔒</text>
+<path d="M120 448v62M380 448v62" stroke="#4a3419" stroke-width="16"/>
+<text x="150" y="350" font-size="34">🕯️</text><text x="330" y="352" font-size="30">📚</text>
+<text x="250" y="540" text-anchor="middle" fill="#ffd98a" font-size="15">clockmaker's desk</text></g>
+<g class="hot" id="rug" tabindex="0" role="button" aria-label="Patterned rug">
+<ellipse class="glow" cx="560" cy="545" rx="240" ry="58"/>
+<ellipse cx="560" cy="545" rx="225" ry="52" fill="#6e2233" stroke="#d9a441" stroke-width="5"/>
+<ellipse cx="560" cy="545" rx="165" ry="34" fill="none" stroke="#ffd98a" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="560" y="552" text-anchor="middle" fill="#ffd98a" font-size="17">a rug, slightly crooked…</text></g>
+<g class="hot" id="plant" tabindex="0" role="button" aria-label="Potted plant">
+<rect class="glow" x="440" y="360" width="110" height="140" rx="12"/>
+<text x="495" y="445" text-anchor="middle" font-size="86">🪴</text></g>
+</svg>
+<div id="win"><div class="card"><div style="font-size:56px">🗝️✨</div><h2>YOU ESCAPED!</h2>
+<p id="winText"></p><button id="againBtn" style="background:#8a5f1c;color:#fff;border:0;border-radius:9px;padding:12px 26px;font-size:17px">Play again</button></div></div>
+</div>
+<div class="locks"><div class="lock" id="lock1">🔒 Lock 1 · The Drawer</div><div class="lock" id="lock2">🔒 Lock 2 · The Safe</div><div class="lock" id="lock3">🔒 Lock 3 · The Vault Door</div></div>
+<div id="msg"></div>
+<div class="inv"><span>🎒 INVENTORY</span><span id="items" style="letter-spacing:0;color:#f3e5c3;font-size:15px">empty — find something useful</span></div>
+</main>
+<dialog id="keypad"><h2 style="margin:0;color:#ffd98a">🔢 Keypad Safe</h2><p>Three digits. The room already told you.</p>
+<div id="display">___</div><div id="pad"></div>
+<button id="padClose" style="background:#3a2712;color:#ffd98a;border:1px solid #b8862f;border-radius:8px;padding:9px 20px">Step back</button></dialog>
+<footer>An original escape room · plays offline · no network requests · sound on for clicks &amp; clunks 🔊</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let S, t0, timerInt;
+function reset(){S={key:false,drawer:false,note:false,safe:false,gear:false,door:false,sel:null,hints:0,code:""};
+ t0=Date.now();clearInterval(timerInt);timerInt=setInterval(tick,500);tick();
+ $("win").style.display="none";render();
+ say("🔦 You wake in the clockmaker's vault. The door has <b>three locks</b>. Something is hiding in plain sight — examine everything. Keyboard: <b>Tab</b> + <b>Enter</b> works too.");}
+function tick(){const s=Math.floor((Date.now()-t0)/1000);
+ $("timer").textContent="⏱ "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function say(h){$("msg").innerHTML=h;}
+let AC;function beep(f,d,type,g){d=d||.12;type=type||"sine";g=g||.15;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.value=g;
+ o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d);}catch(e){}}
+const snd={pick:()=>{beep(880,.1);setTimeout(()=>beep(1320,.14),90)},
+ unlock:()=>{beep(520,.09,"square",.08);setTimeout(()=>beep(780,.09,"square",.08),110);setTimeout(()=>beep(1040,.2),230)},
+ bad:()=>beep(160,.25,"sawtooth",.07),clunk:()=>beep(90,.3,"triangle",.3),
+ win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35),i*170))};
+function render(){
+ const items=[];
+ if(S.key&&!S.drawer)items.push(["key","🗝️ Brass key"]);
+ if(S.note)items.push(["note","📜 Torn note"]);
+ if(S.gear&&!S.door)items.push(["gear","⚙️ Golden gear"]);
+ $("items").innerHTML=items.length?"":"empty — find something useful";
+ items.forEach(function(pair){const id=pair[0],label=pair[1];const b=document.createElement("button");b.className="item"+(S.sel===id?" sel":"");
+  b.textContent=label;b.onclick=()=>{S.sel=S.sel===id?null:id;snd.pick();
+   say(id==="note"?"📜 The note reads: <b>“My safe obeys the sky and the hour. Stars first, then the stopped minute-hand's hour.”</b>":
+       "Selected <b>"+label+"</b>. Now click where to use it.");render();};
+  $("items").appendChild(b);});
+ [["lock1",S.drawer,"Lock 1 · The Drawer"],["lock2",S.safe,"Lock 2 · The Safe"],["lock3",S.door,"Lock 3 · The Vault Door"]]
+ .forEach(function(t){const e=$(t[0]);e.className="lock"+(t[1]?" open":"");e.textContent=(t[1]?"🔓 ":"🔒 ")+t[2];});
+ $("doorLock1").textContent=S.drawer?"🔓":"🔒";$("doorLock2").textContent=S.safe?"🔓":"🔒";$("doorLock3").textContent=S.door?"🔓":"🔒";
+ $("drawerLock").textContent=S.drawer?"🔓":"🔒";
+ if(S.drawer)$("drawer").setAttribute("x","175");
+ if(S.safe)$("safeDoor").setAttribute("fill","#16240f");
+ if(S.door)$("wheel").setAttribute("transform","rotate(45 1018 260)");
+}
+function on(id,fn){const e=$(id);e.addEventListener("click",fn);
+ e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();fn();}});}
+on("rug",()=>{if(!S.key){S.key=true;snd.pick();say("🗝️ Under the crooked rug: a <b>brass key</b>! Classic. It's in your inventory — select it, then try a lock.");}
+ else say("Just dust and a very smug rug.");render();});
+on("plant",()=>{beep(300,.15);say("🪴 A perfectly innocent plant. It knows nothing. Probably.");});
+on("painting",()=>{beep(660,.12);say("🌌 Seven stars shine over the hill. Beneath: <i>“Count what shines, then ask the clock.”</i> A clue, hiding in plain sight.");});
+on("clock",()=>{snd.clunk();say("🕢 The clock stopped at <b>7:42</b>. Its pendulum is still — something is missing from its heart. ⚙️");});
+on("desk",()=>{if(S.drawer){say("The drawer is open and empty now. The note did its job.");return;}
+ if(S.sel==="key"){S.drawer=true;S.note=true;S.sel=null;snd.unlock();
+  say("🔓 <b>Lock 1 open!</b> Inside the drawer: a torn note. 📜 Select it in your inventory to read it.");}
+ else{snd.bad();say("🔒 The desk drawer is locked. A small brass keyhole… if only you had a small brass key.");}render();});
+on("safe",()=>{if(S.safe){say("The safe stands open. The golden gear was its only treasure.");return;}
+ S.code="";$("display").textContent="___";$("keypad").showModal();});
+const pad=$("pad");
+[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].forEach(k=>{const b=document.createElement("button");b.textContent=k;
+ b.onclick=()=>{beep(700+k.toString().charCodeAt(0),.07,"square",.05);
+  if(k==="C")S.code="";else if(k==="⌫")S.code=S.code.slice(0,-1);
+  else if(S.code.length<3)S.code+=k;
+  $("display").textContent=(S.code+"___").slice(0,3);
+  if(S.code.length===3)setTimeout(checkCode,260);};pad.appendChild(b);});
+function checkCode(){if(S.code==="742"){S.safe=true;S.gear=true;$("keypad").close();snd.unlock();
+  say("🔓 <b>Lock 2 open!</b> 7 stars, 42 minutes — <b>742</b>. Inside: a <b>golden gear ⚙️</b>, exactly the size of the clock's missing heart.");}
+ else{snd.bad();say("🚫 <b>"+S.code+"</b> — the safe buzzes angrily. Wrong code. Re-read the room: sky first, then the clock.");S.code="";$("display").textContent="___";}
+ render();}
+$("padClose").onclick=()=>$("keypad").close();
+on("door",()=>{if(S.door)return;
+ if(!S.drawer||!S.safe){snd.bad();say("🚪 Three locks, and "+(!S.drawer&&!S.safe?"all of them":!S.drawer?"the drawer lock":"the safe lock")+" still shut. The vault is patient. Are you?");return;}
+ if(S.sel==="gear"){S.door=true;S.sel=null;snd.clunk();setTimeout(snd.win,350);
+  const s=Math.floor((Date.now()-t0)/1000);
+  $("winText").innerHTML="You fit the golden gear into the clock, it ticks once —<br>and every lock in the vault sighs open.<br><br>⏱ <b>"+Math.floor(s/60)+"m "+(s%60)+"s</b> · 💡 hints used: <b>"+S.hints+"</b>";
+  $("win").style.display="grid";clearInterval(timerInt);}
+ else{snd.bad();say("⚙️ All three locks are ready, but the wheel won't turn — the mechanism is missing its <b>golden gear</b>. Select it, then turn the wheel.");}
+ render();});
+$("hintBtn").onclick=()=>{S.hints++;snd.pick();
+ say(!S.key?"💡 Hint: rugs in escape rooms are never just rugs. Look <b>under</b> things.":
+ !S.drawer?"💡 Hint: select the <b>brass key</b> in your inventory, then click the desk drawer.":
+ !S.safe?"💡 Hint: count the painting's stars, then look at the stopped clock. Stars first — three digits total.":
+ !S.door?"💡 Hint: select the <b>golden gear</b>, then click the vault door wheel.":"💡 You're already out, genius.");};
+$("resetBtn").onclick=reset;$("againBtn").onclick=reset;
+reset();
+const shot=new URLSearchParams(location.search).get("shot");
+if(shot==="keypad"){S.key=true;S.drawer=true;S.note=true;render();$("safe").dispatchEvent(new Event("click"));}
+if(shot==="gear"){S.key=true;S.drawer=true;S.note=true;S.safe=true;S.gear=true;render();say("🔓 <b>Lock 2 open!</b> Inside: a <b>golden gear ⚙️</b>. Select it, then turn the vault wheel.");}
+if(shot==="win"){S.key=true;S.drawer=true;S.note=true;S.safe=true;S.gear=true;S.sel="gear";render();$("door").dispatchEvent(new Event("click"));}
+</script></body></html>
